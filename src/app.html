@@ -920,8 +920,8 @@ select {
     initMic();
   }
 
-  fetch("questions.json")
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  (window.__QUESTIONS__ ? Promise.resolve(window.__QUESTIONS__) : fetch("questions.json")
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))
     .then(init)
     .catch(() => { $("#loading").textContent = "Въпросите не се заредиха. Отвори приложението през линка (не като файл от диска) и опитай пак."; });
 })();
