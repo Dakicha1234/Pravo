@@ -226,6 +226,10 @@ select {
 .weak { display: grid; gap: 0.6rem; }
 .weak-item { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; }
 .weak-item > div { min-width: 0; flex: 1 1 14rem; }
+textarea {
+  width: 100%; padding: 0.6rem 0.7rem; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--paper); font-family: var(--f-mono); font-size: 0.8rem; resize: vertical; overflow-wrap: anywhere;
+}
 .note {
   border-left: 3px solid var(--trap); background: var(--trap-soft); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0;
   font-size: 0.92rem; max-width: 65ch;
@@ -359,6 +363,13 @@ select {
   let P = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) P = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+  const backupCode = () => "IZ1." + btoa(JSON.stringify(P));
+  function readBackup(text) {
+    const m = String(text || "").replace(/\s+/g, "").match(/IZ1\.([A-Za-z0-9+\/=]+)/);
+    if (!m) return null;
+    try { const d = JSON.parse(atob(m[1])); return d && typeof d.cards === "object" && Array.isArray(d.exams) ? d : null; } catch (e) { return null; }
+  }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 
   /* ---------- data ---------- */
   let TOPICS = [], QS = [], NUMS = [];
@@ -857,8 +868,27 @@ select {
         <div class="trow" style="border-bottom:0;padding-bottom:0"><span class="label">Тема</span><span class="label">Владеене</span><span></span><span class="label" style="text-align:center">Оц.</span></div>
         <div class="tlist">${rows}</div>
       </div>
-      <p class="stats">Прогресът се пази само в този браузър на това устройство. Всеки, който отвори линка, има свой собствен.</p>
+      <div class="desk">
+        <div><h3>Резервно копие</h3><p class="stats" style="margin-top:.3rem">Прогресът се пази в този браузър на телефона. Копирай кода и го запази в бележките или в чата. Ако смениш телефона или данните се изтрият, постави го тук и всичко се връща.</p></div>
+        <div class="row"><button class="btn primary" id="bk-copy">Копирай кода</button><span class="stats" id="bk-msg" aria-live="polite"></span></div>
+        <textarea id="bk-text" rows="3" placeholder="Постави кода тук…" spellcheck="false"></textarea>
+        <div class="row"><button class="btn" id="bk-restore">Възстанови от кода</button></div>
+      </div>
       <div class="row" id="pr-reset-row"><button class="btn ghost" id="pr-reset">Изчисти прогреса</button></div>`;
+    $("#bk-copy").onclick = () => {
+      const code = backupCode();
+      const ta = $("#bk-text");
+      const fallback = () => { ta.value = code; ta.focus(); ta.select(); $("#bk-msg").textContent = "Кодът е в полето долу. Копирай го ръчно."; };
+      try {
+        navigator.clipboard.writeText(code).then(() => { $("#bk-msg").textContent = "Копирано. Запази го някъде."; }, fallback);
+      } catch (e) { fallback(); }
+    };
+    $("#bk-restore").onclick = () => {
+      const data = readBackup($("#bk-text").value);
+      if (!data) { $("#bk-msg").textContent = "Кодът не е разпознат. Провери дали е копиран целият."; return; }
+      P = Object.assign(fresh(), data); save(); renderProgress();
+      $("#bk-msg").textContent = "Прогресът е възстановен.";
+    };
     st.querySelectorAll("[data-learn]").forEach(b => { b.onclick = () => { $("#cd-filter").value = "t:" + b.dataset.learn; CD.cur = null; location.hash = "karti"; }; });
     st.querySelectorAll("[data-exam]").forEach(b => { b.onclick = () => { $("#ex-topic").value = "t:" + b.dataset.exam; EX.phase = "idle"; location.hash = "izpit"; renderExam(); }; });
     $("#pr-reset").onclick = () => {
