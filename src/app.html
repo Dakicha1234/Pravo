@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap">
 <style>
-/* Layout: one working column (46rem) under a sticky tab bar; every mode is a single desk surface with the task on top and controls below. */
+/* Layout: one working column (46rem) under a sticky tab bar; a material switch sits above the tabs; every mode is a single desk surface with the task on top and controls below. */
 :root {
   --paper: #F2F3F7;
   --surface: #FFFFFF;
@@ -58,9 +58,9 @@ body::before {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; }
+h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; }
 p { margin: 0; }
-button, select, input { font: inherit; color: inherit; }
+button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
 .mono { font-family: var(--f-mono); }
 .label {
@@ -68,37 +68,48 @@ button, select, input { font: inherit; color: inherit; }
   text-transform: uppercase; color: var(--muted);
 }
 
-/* Masthead */
-.masthead { padding-block: 1.6rem 1rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+/* Masthead + material switch */
+.masthead { padding-block: 1.4rem 0.9rem; display: grid; gap: 0.9rem; }
 .masthead h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); letter-spacing: -0.01em; }
 .masthead .label { margin-top: 0.35rem; }
+.src-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.src {
+  display: grid; gap: 0.1rem; text-align: left; cursor: pointer; min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  padding: 0.6rem 0.7rem;
+}
+.src b { font-weight: 600; font-size: 0.95rem; line-height: 1.25; }
+.src span { font-family: var(--f-mono); font-size: 0.68rem; color: var(--muted); letter-spacing: 0.04em; }
+.src[aria-pressed="true"] { border-color: var(--stamp); background: var(--stamp-soft); box-shadow: inset 0 0 0 1px var(--stamp); }
+.src[aria-pressed="true"] b { color: var(--stamp); }
 
 /* Tabs */
 .tabs {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
   background: var(--paper); border-bottom: 1px solid var(--line);
 }
-.tabs .wrap { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+.tabs .wrap { display: flex; gap: 0.1rem; overflow-x: auto; scrollbar-width: none; }
 .tabs .wrap::-webkit-scrollbar { display: none; }
 .tab {
   flex: none; text-decoration: none; color: var(--muted); font-weight: 500;
-  padding: 0.75rem 0.8rem 0.65rem; border-bottom: 2px solid transparent; white-space: nowrap;
+  padding: 0.75rem 0.7rem 0.65rem; border-bottom: 2px solid transparent; white-space: nowrap;
 }
 .tab:hover { color: var(--ink); }
 .tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--stamp); }
 
 main { padding-block: 1.5rem 4rem; }
-.view { display: grid; gap: 1.25rem; }
+.view { display: grid; gap: 1.25rem; min-width: 0; }
 .intro { color: var(--muted); max-width: 62ch; }
 
 /* Controls */
 .controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; }
 .field { display: grid; gap: 0.3rem; min-width: 0; flex: 1 1 12rem; }
 .field.narrow { flex: 0 1 9rem; }
-select {
+select, textarea {
   width: 100%; padding: 0.55rem 0.7rem; border-radius: 8px;
   border: 1px solid var(--line); background: var(--surface);
 }
+textarea { background: var(--paper); font-family: var(--f-mono); font-size: 0.8rem; resize: vertical; overflow-wrap: anywhere; }
 .check { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--muted); }
 .check input { width: 1.05rem; height: 1.05rem; accent-color: var(--stamp); }
 
@@ -112,9 +123,8 @@ select {
 .btn.primary { background: var(--stamp); border-color: var(--stamp); color: var(--on-stamp); }
 .btn.ghost { background: transparent; }
 .btn.big { padding: 0.95rem 1.4rem; font-size: 1.05rem; }
+.btn.small { padding: 0.45rem 0.8rem; font-size: 0.9rem; }
 .btn[disabled] { opacity: .5; cursor: default; }
-.choice[disabled] { opacity: 1; }
-.choice[disabled]:not(.ok):not(.bad) { opacity: .55; }
 .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 
 /* Desk surface */
@@ -129,16 +139,44 @@ select {
 }
 .chip.trap { background: var(--trap-soft); color: var(--trap); }
 .chip.ok { background: var(--ok-soft); color: var(--ok); }
-.chip.bad { background: var(--bad-soft); color: var(--bad); }
 .question { font-family: var(--f-display); font-size: clamp(1.2rem, 3.6vw, 1.45rem); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
-.answer { border-top: 1px dashed var(--line); padding-top: 1rem; display: grid; gap: 0.35rem; }
-.answer p { max-width: 65ch; }
+.prompt { color: var(--muted); font-size: 0.9rem; }
+.answer { border-top: 1px dashed var(--line); padding-top: 1rem; display: grid; gap: 0.35rem; min-width: 0; }
+.answer > p { max-width: 65ch; }
 .ref {
   font-family: var(--f-mono); font-size: 0.86em; white-space: nowrap;
   background: var(--stamp-soft); color: var(--stamp); padding: 0 0.3em; border-radius: 4px;
 }
 .stats { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .kbd { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); }
+
+/* Rich text from the guides */
+.rich { display: grid; gap: 0.6rem; min-width: 0; }
+.rich p, .rich li { max-width: 68ch; }
+.rich ul, .rich ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.rich li > p { margin: 0; }
+.rich strong { font-weight: 600; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tw table { border-collapse: collapse; width: 100%; font-size: 0.88rem; min-width: 32rem; }
+.tw th, .tw td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
+.tw th { background: var(--stamp-soft); font-weight: 600; }
+.tw td:first-child { font-weight: 600; }
+.tw tr:last-child td { border-bottom: 0; }
+
+/* Reader */
+.block { display: grid; gap: 0.55rem; min-width: 0; }
+.block + .block { border-top: 1px solid var(--line); padding-top: 1.1rem; }
+.block h3 { font-size: 1.15rem; }
+.block.sum, .block.trap, .block.plan, .block.ex, .block.note { border-top: 0; padding: 0.85rem 1rem; border-radius: 8px; }
+.block.sum + .block, .block.trap + .block, .block.plan + .block, .block.ex + .block, .block.note + .block { border-top: 0; }
+.block.sum { background: var(--stamp-soft); }
+.block.trap { background: var(--trap-soft); border-left: 3px solid var(--trap); border-radius: 0 8px 8px 0; }
+.block.plan { border: 1px dashed var(--stamp); }
+.block.ex, .block.note { background: var(--paper); }
+.block .kind { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.block.trap .kind { color: var(--trap); }
+.block.sum .kind, .block.plan .kind { color: var(--stamp); }
+.pager { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
 
 /* Ticket (exam) */
 .ticket {
@@ -148,7 +186,7 @@ select {
 .ticket::after {
   content: ""; position: absolute; inset: 6px; border: 1px solid var(--line); border-radius: 6px; pointer-events: none;
 }
-.ticket h2 { font-size: clamp(1.35rem, 4.4vw, 1.8rem); padding-right: 4.5rem; }
+.ticket h2 { font-size: clamp(1.3rem, 4.4vw, 1.75rem); padding-right: 4.5rem; }
 .stamp {
   position: absolute; right: 1.1rem; top: 1rem; width: 4.2rem; height: 4.2rem; border-radius: 50%;
   border: 2px solid var(--stamp); color: var(--stamp); display: grid; place-items: center; text-align: center;
@@ -159,7 +197,7 @@ select {
 .clock-wrap { display: grid; justify-items: center; gap: 0.2rem; padding-block: 0.5rem; }
 .clock { font-family: var(--f-mono); font-size: clamp(3.2rem, 15vw, 5rem); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; }
 .clock.over { color: var(--bad); }
-.plan { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.35rem; color: var(--muted); }
+.plan-list { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.35rem; color: var(--muted); }
 .transcript {
   min-height: 4.5rem; border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem 0.9rem;
   background: var(--paper); font-size: 0.95rem; max-height: 14rem; overflow-y: auto; overflow-wrap: anywhere;
@@ -173,14 +211,17 @@ select {
 
 .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .point {
-  display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start; cursor: pointer;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: start;
   border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 0.9rem; background: var(--surface);
 }
 .point:has(input:checked) { border-color: var(--ok); background: var(--ok-soft); }
-.point input { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; accent-color: var(--ok); }
+.point input { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; accent-color: var(--ok); cursor: pointer; }
+.point label { cursor: pointer; }
 .point .pq { font-weight: 600; }
-.point .pa { color: var(--muted); font-size: 0.93rem; margin-top: 0.2rem; }
-.point > div { min-width: 0; display: grid; gap: 0.25rem; }
+.point .pa { color: var(--muted); font-size: 0.93rem; }
+.point > div { min-width: 0; display: grid; gap: 0.3rem; }
+.point details summary { cursor: pointer; color: var(--stamp); font-size: 0.88rem; }
+.point details .rich { margin-top: 0.5rem; font-size: 0.92rem; }
 
 .grade { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
 .grade .num {
@@ -195,6 +236,8 @@ select {
 .choice { padding: 0.9rem 0.8rem; font-size: 1.05rem; }
 .choice.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 .choice.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.choice[disabled] { opacity: 1; }
+.choice[disabled]:not(.ok):not(.bad) { opacity: .55; }
 .verdict { font-weight: 600; }
 .verdict.ok { color: var(--ok); }
 .verdict.bad { color: var(--bad); }
@@ -209,7 +252,6 @@ select {
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 0.9rem 1rem; display: grid; gap: 0.2rem; }
 .tile .v { font-family: var(--f-display); font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.tlist { display: grid; gap: 0.1rem; }
 .tgroup { margin-top: 0.9rem; margin-bottom: 0.3rem; }
 .trow {
   display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem 2.8rem 2.4rem; gap: 0.75rem; align-items: center;
@@ -217,6 +259,7 @@ select {
 }
 .trow .name { min-width: 0; }
 .trow .n { font-family: var(--f-mono); font-size: 0.78rem; color: var(--muted); margin-right: 0.35rem; }
+.trow .rd { color: var(--ok); font-size: 0.8rem; margin-left: 0.3rem; }
 .bar { height: 0.45rem; background: var(--stamp-soft); border-radius: 99px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--stamp); border-radius: 99px; }
 .pct { font-family: var(--f-mono); font-size: 0.82rem; text-align: right; font-variant-numeric: tabular-nums; }
@@ -224,10 +267,6 @@ select {
 .weak { display: grid; gap: 0.6rem; }
 .weak-item { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; }
 .weak-item > div { min-width: 0; flex: 1 1 14rem; }
-textarea {
-  width: 100%; padding: 0.6rem 0.7rem; border-radius: 8px; border: 1px solid var(--line);
-  background: var(--paper); font-family: var(--f-mono); font-size: 0.8rem; resize: vertical; overflow-wrap: anywhere;
-}
 .note {
   border-left: 3px solid var(--trap); background: var(--trap-soft); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0;
   font-size: 0.92rem; max-width: 65ch;
@@ -241,6 +280,8 @@ textarea {
   .trow { grid-template-columns: minmax(0, 1fr) 4rem 2.6rem 1.8rem; gap: 0.5rem; }
   .stamp { width: 3.4rem; height: 3.4rem; font-size: 0.48rem; }
   .ticket h2 { padding-right: 3.4rem; }
+  .src { padding: 0.5rem 0.55rem; }
+  .src b { font-size: 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -250,12 +291,18 @@ textarea {
 <header class="wrap masthead">
   <div>
     <h1>Изпитна зала</h1>
-    <div class="label" id="tagline">Държавен изпит по право · теми 9–42</div>
+    <div class="label" id="tagline">Държавен изпит по право</div>
+  </div>
+  <div class="src-switch" role="group" aria-label="Материал за учене">
+    <button class="src" data-src="qa" aria-pressed="false"><b>Въпроси и отговори</b><span>теми 9–42</span></button>
+    <button class="src" data-src="full" aria-pressed="false"><b>Подробен конспект</b><span>теми 1–59</span></button>
+    <button class="src" data-src="short" aria-pressed="false"><b>Кратък конспект</b><span>теми 1–59</span></button>
   </div>
 </header>
 
 <nav class="tabs" aria-label="Режими">
   <div class="wrap">
+    <a class="tab" data-tab="cheti" href="#cheti">Чети</a>
     <a class="tab" data-tab="izpit" href="#izpit">Изпит</a>
     <a class="tab" data-tab="karti" href="#karti">Карти</a>
     <a class="tab" data-tab="kapani" href="#kapani">Капани</a>
@@ -265,12 +312,23 @@ textarea {
 </nav>
 
 <main class="wrap">
-  <p class="empty" id="loading">Зареждам въпросите…</p>
+  <p class="empty" id="loading">Зареждам материала…</p>
+
+  <!-- ЧЕТИ -->
+  <section class="view" id="v-cheti" hidden>
+    <div class="controls">
+      <div class="field">
+        <label class="label" for="rd-topic">Тема</label>
+        <select id="rd-topic"></select>
+      </div>
+    </div>
+    <div id="rd-stage" class="view"></div>
+  </section>
 
   <!-- ИЗПИТ -->
   <section class="view" id="v-izpit" hidden>
     <div id="ex-setup" class="view">
-      <p class="intro">Като на истинския изпит: теглиш билет, подготвяш се, говориш на глас по темата. Накрая отбелязваш кои точки си казал и получаваш оценка.</p>
+      <p class="intro" id="ex-intro"></p>
       <div class="controls">
         <div class="field">
           <label class="label" for="ex-topic">Билет</label>
@@ -280,17 +338,19 @@ textarea {
           <label class="label" for="ex-prep">Подготовка</label>
           <select id="ex-prep">
             <option value="0">без</option>
-            <option value="60" selected>1 мин</option>
+            <option value="60">1 мин</option>
             <option value="180">3 мин</option>
             <option value="300">5 мин</option>
+            <option value="600">10 мин</option>
           </select>
         </div>
         <div class="field narrow">
           <label class="label" for="ex-speak">Говорене</label>
           <select id="ex-speak">
             <option value="120">2 мин</option>
-            <option value="300" selected>5 мин</option>
+            <option value="300">5 мин</option>
             <option value="600">10 мин</option>
+            <option value="900">15 мин</option>
           </select>
         </div>
       </div>
@@ -298,15 +358,15 @@ textarea {
     </div>
     <div id="ex-stage" class="view"></div>
     <div id="ex-history" class="view"></div>
-    <p class="note" id="ex-note"><b>За проверка при преподавателя:</b> служебното правителство се съставя по нов ред след промените в Конституцията от декември 2023 г. (тема 16), а таксите в лева от 1.1.2026 г. са в евро.</p>
+    <p class="note" id="ex-note"></p>
   </section>
 
   <!-- КАРТИ -->
   <section class="view" id="v-karti" hidden>
-    <p class="intro">Прочети въпроса, отговори на глас, после обърни картата. Каквото не знаеш, се връща по-често.</p>
+    <p class="intro" id="cd-intro"></p>
     <div class="controls">
       <div class="field">
-        <label class="label" for="cd-filter">Кои въпроси</label>
+        <label class="label" for="cd-filter">Кои карти</label>
         <select id="cd-filter"></select>
       </div>
       <label class="check" for="cd-partner"><input type="checkbox" id="cd-partner"> С колега: показвай отговора веднага</label>
@@ -331,7 +391,7 @@ textarea {
 
   <!-- ЧИСЛА -->
   <section class="view" id="v-chisla" hidden>
-    <p class="intro">Срокове, мнозинства, брой членове, мандати. Попълни липсващото число в отговора.</p>
+    <p class="intro">Срокове, мнозинства, брой членове, мандати. Попълни липсващото число.</p>
     <div class="controls">
       <div class="field">
         <label class="label" for="nm-filter">Теми</label>
@@ -354,44 +414,142 @@ textarea {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rand = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const plainOf = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); };
+
+  /* ---------- materials ---------- */
+  const SOURCES = {
+    qa: { name: "Въпроси и отговори", url: "data/qa.json", prep: 60, speak: 300,
+      intro: "Като на истинския изпит: теглиш билет, подготвяш се и говориш на глас по темата. Накрая отмяташ кои въпроси от темата си покрил и получаваш оценка.",
+      cards: "Прочети въпроса, отговори на глас и обърни картата. Каквото не знаеш, се връща по-често." },
+    full: { name: "Подробен конспект", url: "data/full.json", prep: 180, speak: 600,
+      intro: "Подробен отговор: по-дълга подготовка и 10 минути говорене. Накрая отмяташ кои раздели от темата си развил и дали си избегнал капана.",
+      cards: "Всяка карта е раздел от тема. Разкажи го на глас по памет, после сравни с конспекта." },
+    short: { name: "Кратък конспект", url: "data/short.json", prep: 60, speak: 300,
+      intro: "Сбит отговор: кратка подготовка с готовия план на отговора и 5 минути говорене. Накрая отмяташ кои точки си казал.",
+      cards: "Всяка карта е точка от темата: определения, членове, срокове. Кажи я на глас, после провери." },
+  };
+  const CACHE = {};
+  let SRC = "qa", D = null; // D = normalised current material
 
   /* ---------- storage (per-viewer progress) ---------- */
-  const KEY = "izpitna-zala-v1";
-  const fresh = () => ({ cards: {}, exams: [], yn: { right: 0, total: 0, best: 0 }, num: { right: 0, total: 0 } });
+  const KEY = "izpitna-zala-v2", OLD_KEY = "izpitna-zala-v1";
+  const freshSrc = () => ({ cards: {}, exams: [], read: {}, num: { right: 0, total: 0 } });
+  const fresh = () => ({ src: "qa", by: { qa: freshSrc(), full: freshSrc(), short: freshSrc() }, yn: { right: 0, total: 0, best: 0 } });
+  function fromV1(v1) {
+    const p = fresh();
+    p.by.qa.cards = v1.cards || {}; p.by.qa.exams = v1.exams || [];
+    if (v1.num) p.by.qa.num = v1.num;
+    if (v1.yn) p.yn = v1.yn;
+    return p;
+  }
+  function normalise(p) {
+    const f = fresh();
+    if (!p || typeof p !== "object" || !p.by) return f;
+    f.src = SOURCES[p.src] ? p.src : "qa";
+    for (const k of Object.keys(f.by)) f.by[k] = Object.assign(freshSrc(), p.by[k] || {});
+    if (p.yn) f.yn = Object.assign(f.yn, p.yn);
+    return f;
+  }
   let P = fresh();
-  try { const raw = localStorage.getItem(KEY); if (raw) P = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) P = normalise(JSON.parse(raw));
+    else { const old = localStorage.getItem(OLD_KEY); if (old) P = fromV1(JSON.parse(old)); }
+  } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
-  const backupCode = () => "IZ1." + btoa(JSON.stringify(P));
+  const S = () => P.by[SRC];
+  const backupCode = () => "IZ2." + btoa(unescape(encodeURIComponent(JSON.stringify(P))));
   function readBackup(text) {
-    const m = String(text || "").replace(/\s+/g, "").match(/IZ1\.([A-Za-z0-9+\/=]+)/);
-    if (!m) return null;
-    try { const d = JSON.parse(atob(m[1])); return d && typeof d.cards === "object" && Array.isArray(d.exams) ? d : null; } catch (e) { return null; }
+    const t = String(text || "").replace(/\s+/g, "");
+    let m = t.match(/IZ2\.([A-Za-z0-9+\/=]+)/);
+    try {
+      if (m) { const d = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return d && d.by ? normalise(d) : null; }
+      m = t.match(/IZ1\.([A-Za-z0-9+\/=]+)/);
+      if (m) { const d = JSON.parse(atob(m[1])); return d && typeof d.cards === "object" ? fromV1(d) : null; }
+    } catch (e) {}
+    return null;
   }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 
-  /* ---------- data ---------- */
-  let TOPICS = [], QS = [], NUMS = [];
-  const box = id => (Object.prototype.hasOwnProperty.call(P.cards, id) ? P.cards[id] : -1);
-  const qMastery = id => Math.max(0, box(id)) / 4;
-  const topicMastery = t => t.qs.reduce((s, q) => s + qMastery(q.id), 0) / t.qs.length;
+  /* ---------- helpers on current material ---------- */
+  const box = id => (Object.prototype.hasOwnProperty.call(S().cards, id) ? S().cards[id] : -1);
+  const cMastery = id => Math.max(0, box(id)) / 4;
+  const topicMastery = t => t.cards.length ? t.cards.reduce((s, c) => s + cMastery(c.id), 0) / t.cards.length : 0;
   const topicLabel = t => (t.num != null ? "Тема " + t.num : "Допълнителна тема");
-  const topicById = id => TOPICS.find(t => t.id === id);
-  const lastExam = t => { for (let i = P.exams.length - 1; i >= 0; i--) if (P.exams[i].t === t.id) return P.exams[i]; return null; };
+  const topicName = t => (t.num != null ? t.num + ". " : "") + t.title;
+  const topicById = id => D.topics.find(t => t.id === id);
+  const lastExam = t => { const ex = S().exams; for (let i = ex.length - 1; i >= 0; i--) if (ex[i].t === t.id) return ex[i]; return null; };
 
-  const REF = /(чл\.\s?\d+[а-я]?(?:–\d+)?(?:,\s?ал\.\s?\d+)?(?:,\s?т\.\s?\d+)?(?:,\s?б\.\s?„[а-я]“)?(?:\s(?:от\s)?(?:АПК|ЗАНН|ДОПК|ЗНА|ЗДОИ|НК|ГПК|НПК|ЗМ|ЗОДОВ|ЗМВР|ЗДСл))?)/g;
+  const REF = /(чл\.\s?\d+[а-я]?(?:–\d+)?(?:,\s?ал\.\s?\d+)?(?:,\s?т\.\s?\d+)?(?:,\s?б\.\s?„[а-я]“)?(?:\s(?:от\s)?(?:АПК|ЗАНН|ДОПК|ЗНА|ЗДОИ|НК|ГПК|НПК|ЗМ|ЗОДОВ|ЗМВР|ЗДСл|КРБ))?)/g;
   const fmt = text => esc(text).replace(REF, '<span class="ref">$1</span>');
 
-  function fillTopicSelect(sel, extra) {
-    let h = extra.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("");
-    let g = null;
-    for (const t of TOPICS) {
-      if (t.group !== g) { if (g !== null) h += "</optgroup>"; g = t.group; h += `<optgroup label="${esc(g)}">`; }
-      h += `<option value="t:${esc(t.id)}">${esc((t.num != null ? t.num + ". " : "") + t.title)}</option>`;
+  /* Turn each material into one shape:
+     topic = { id, num, title, group, cards[], points[], plan, nums[], blocks? }
+     card  = { id, t, front, prompt, back(html), trap, yn }
+     point = { text, detail(html), long, trap, cardId }                        */
+  function build(src, raw) {
+    const topics = raw.topics.map(rt => ({ id: rt.id, num: rt.num, title: rt.title, group: rt.group, cards: [], points: [], nums: [], plan: null, blocks: rt.blocks || null }));
+    if (src === "qa") {
+      raw.topics.forEach((rt, ti) => {
+        const t = topics[ti];
+        rt.qs.forEach((q, i) => {
+          const id = t.id + "-" + (i + 1);
+          const yn = /^Да(?![а-яА-Я])/.test(q.a) ? "Да" : /^Не(?![а-яА-Я])/.test(q.a) ? "Не" : null;
+          t.cards.push({ id, t, front: q.q, prompt: "", back: "<p>" + fmt(q.a) + "</p>", trap: q.trap, yn, plain: q.a });
+          t.points.push({ text: q.q, detail: fmt(q.a), long: false, trap: q.trap, cardId: id, plain: q.a });
+          t.nums.push({ ctx: q.q, a: q.a, cardId: id });
+        });
+        t.plan = '<ol class="plan-list">' + rt.qs.map(q => `<li>${esc(q.q)}</li>`).join("") + "</ol>";
+      });
+    } else {
+      raw.topics.forEach((rt, ti) => {
+        const t = topics[ti];
+        rt.blocks.forEach((b, i) => {
+          if (b.k !== "core" && b.k !== "trap") return;
+          const id = t.id + "-b" + i;
+          const trap = b.k === "trap";
+          t.cards.push({ id, t, trap, yn: null,
+            front: trap ? "Каква грешка да не допуснеш в тази тема?" : b.t,
+            prompt: trap ? "Капан" : "Разкажи по памет", back: b.h });
+        });
+        rt.pts.forEach(p => {
+          const b = rt.blocks[p.b];
+          t.points.push({ text: p.trap ? "Избегнах капана: " + plainOf(b.h).slice(0, 140) + (plainOf(b.h).length > 140 ? "…" : "") : b.t,
+            detail: b.h, long: true, trap: p.trap, cardId: t.id + "-b" + p.b });
+        });
+        rt.nums.forEach(n => {
+          const b = rt.blocks[n.b];
+          t.nums.push({ ctx: b.k === "sum" ? "Накратко" : b.t, a: n.a, cardId: (b.k === "core" || b.k === "trap") ? t.id + "-b" + n.b : null });
+        });
+        const planBlock = rt.blocks.find(b => b.k === "plan");
+        const outline = '<ol class="plan-list">' + rt.blocks.filter(b => b.k === "core").map(b => `<li>${esc(b.t)}</li>`).join("") + "</ol>";
+        t.plan = (planBlock ? `<div class="rich">${planBlock.h}</div>` : "") + (src === "full" || !planBlock ? `<div class="label" style="margin-top:.6rem">Структура</div>${outline}` : "");
+      });
     }
-    sel.innerHTML = h + "</optgroup>";
+    const cards = [], nums = [];
+    for (const t of topics) { cards.push(...t.cards); for (const n of t.nums) nums.push(Object.assign(n, { t })); }
+    return { src, topics, cards, nums };
   }
 
-  /* ---------- grade ---------- */
+  function loadSource(src) {
+    if (CACHE[src]) return Promise.resolve(CACHE[src]);
+    const pre = window.__DATA__ && window.__DATA__[src];
+    const p = pre ? Promise.resolve(pre) : fetch(SOURCES[src].url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return p.then(raw => (CACHE[src] = build(src, raw)));
+  }
+
+  function fillTopicSelect(sel, extra, mark) {
+    const keep = sel.value;
+    let h = extra.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("");
+    let g = null;
+    for (const t of D.topics) {
+      if (t.group !== g) { if (g !== null) h += "</optgroup>"; g = t.group; h += `<optgroup label="${esc(g || "")}">`; }
+      h += `<option value="t:${esc(t.id)}">${mark && S().read[t.id] ? "✓ " : ""}${esc(topicName(t))}</option>`;
+    }
+    sel.innerHTML = h + "</optgroup>";
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  }
+
   function grade(p) {
     if (p >= 0.85) return { n: 6, w: "Отличен" };
     if (p >= 0.7) return { n: 5, w: "Много добър" };
@@ -446,7 +604,7 @@ textarea {
     if (EX.phase === "speak") renderExam();
   }
 
-  /* keyword overlap between what was said and an answer */
+  /* keyword overlap between what was said and a point */
   const STOP = new Set("които когато трябва както между според други всеки всички изрично например пример тогава защото освен вместо срещу отделен отделна могат имат"
     .split(" ").map(w => w.slice(0, 5)));
   function keyTokens(text) {
@@ -457,17 +615,57 @@ textarea {
     }
     return [...out];
   }
-  function spokenCovers(answer, spoken) {
-    const k = keyTokens(answer);
+  function spokenCovers(text, spoken) {
+    const k = keyTokens(text).slice(0, 80);
     if (!k.length) return false;
     const hit = k.filter(x => spoken.has(x)).length;
+    if (k.length > 15) return hit >= 4 && hit / k.length >= 0.18;
     return (hit >= 2 && hit / k.length >= 0.3) || (k.length <= 3 && hit >= 1);
+  }
+
+  /* ---------- ЧЕТИ ---------- */
+  const RD = { topic: null };
+  function renderReader() {
+    const sel = $("#rd-topic");
+    const st = $("#rd-stage");
+    const t = topicById(sel.value.slice(2)) || D.topics[0];
+    RD.topic = t;
+    const idx = D.topics.indexOf(t);
+    let body;
+    if (t.blocks) {
+      body = t.blocks.map(b => {
+        const kind = { sum: "Накратко", trap: "Внимавай", plan: "План на отговора", ex: "Пример", note: "Актуално" }[b.k];
+        const head = b.k === "core" ? `<h3>${esc(b.t)}</h3>` : `<div class="kind">${esc(b.k === "ex" || b.k === "note" ? b.t : kind)}</div>`;
+        return `<div class="block ${b.k}">${head}<div class="rich">${b.h}</div></div>`;
+      }).join("");
+    } else {
+      body = t.cards.map(c => `<div class="block"><h3 style="font-size:1.05rem">${esc(c.front)}</h3>${c.trap ? '<div class="meta"><span class="chip trap">Капан</span></div>' : ""}<div class="rich">${c.back}</div></div>`).join("");
+    }
+    const read = S().read[t.id];
+    st.innerHTML = `<div class="desk">
+        <div class="label">${esc(topicLabel(t))} · ${esc(t.group || "")}</div>
+        <h2 style="font-size:clamp(1.3rem,4.2vw,1.7rem)">${esc(t.title)}</h2>
+        ${body}
+        <div class="row"><button class="btn ${read ? "" : "primary"}" id="rd-mark">${read ? "✓ Прочетена · махни отметката" : "Отбележи като прочетена"}</button>
+          <button class="btn" id="rd-exam">Изпитай се по темата</button></div>
+      </div>
+      <div class="pager">
+        <button class="btn" id="rd-prev" ${idx <= 0 ? "disabled" : ""}>← ${idx > 0 ? esc(topicLabel(D.topics[idx - 1])) : ""}</button>
+        <button class="btn" id="rd-next" ${idx >= D.topics.length - 1 ? "disabled" : ""}>${idx < D.topics.length - 1 ? esc(topicLabel(D.topics[idx + 1])) : ""} →</button>
+      </div>`;
+    const go = j => { sel.value = "t:" + D.topics[j].id; renderReader(); window.scrollTo(0, 0); };
+    $("#rd-prev").onclick = () => idx > 0 && go(idx - 1);
+    $("#rd-next").onclick = () => idx < D.topics.length - 1 && go(idx + 1);
+    $("#rd-mark").onclick = () => {
+      if (S().read[t.id]) delete S().read[t.id]; else S().read[t.id] = Date.now();
+      save(); fillTopicSelect(sel, [], true); sel.value = "t:" + t.id; renderReader();
+    };
+    $("#rd-exam").onclick = () => { $("#ex-topic").value = "t:" + t.id; resetExam(); location.hash = "izpit"; };
   }
 
   /* ---------- ИЗПИТ ---------- */
   const EX = { phase: "idle", topic: null, end: 0, timer: null, text: "", partial: "", marks: [], auto: [], listening: false, showPlan: false, result: null, micMsg: "" };
   let wake = null;
-
   const fmtClock = s => { const neg = s < 0; s = Math.abs(s); const m = Math.floor(s / 60), r = s % 60; return (neg ? "+" : "") + String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0"); };
   function countdown(sec, onEnd) {
     clearInterval(EX.timer);
@@ -482,17 +680,19 @@ textarea {
     EX.timer = setInterval(tick, 250);
   }
   function stopMic() { if (MIC && EX.listening) { MIC.stop().catch(() => {}); } EX.listening = false; }
+  function resetExam() { clearInterval(EX.timer); stopMic(); EX.phase = "idle"; EX.topic = null; }
 
   function drawTicket() {
     const v = $("#ex-topic").value;
     let t;
-    if (v === "random") t = rand(TOPICS);
-    else if (v === "weak") t = rand(TOPICS.slice().sort((a, b) => topicMastery(a) - topicMastery(b)).slice(0, 5));
+    if (v === "random") t = rand(D.topics);
+    else if (v === "weak") t = rand(D.topics.slice().sort((a, b) => topicMastery(a) - topicMastery(b)).slice(0, 5));
     else t = topicById(v.slice(2));
-    Object.assign(EX, { topic: t, text: "", partial: "", marks: t.qs.map(() => false), auto: t.qs.map(() => false), showPlan: false, result: null, micMsg: "" });
+    Object.assign(EX, { topic: t, text: "", partial: "", marks: t.points.map(() => false), auto: t.points.map(() => false), showPlan: false, result: null, micMsg: "" });
     const prep = +$("#ex-prep").value;
     if (prep > 0) { EX.phase = "prep"; renderExam(); countdown(prep, startSpeaking); }
     else startSpeaking();
+    window.scrollTo(0, 0);
   }
   function startSpeaking() {
     EX.phase = "speak";
@@ -508,32 +708,48 @@ textarea {
     const said = (EX.text + " " + EX.partial).trim();
     if (said) {
       const spoken = new Set(keyTokens(said));
-      EX.auto = EX.topic.qs.map(q => spokenCovers(q.a, spoken));
+      EX.auto = EX.topic.points.map(p => !p.trap && spokenCovers(p.text + " " + (p.plain || plainOf(p.detail)), spoken));
       EX.marks = EX.auto.slice();
     }
     EX.phase = "check";
     renderExam();
+    window.scrollTo(0, 0);
   }
   function finishExam() {
-    const t = EX.topic, n = t.qs.length;
+    const t = EX.topic, n = t.points.length;
     const said = EX.marks.filter(Boolean).length;
-    const pct = said / n, g = grade(pct);
-    t.qs.forEach((q, i) => { const b = box(q.id); P.cards[q.id] = EX.marks[i] ? Math.min(4, Math.max(b, 0) + 1) : 0; });
-    P.exams.push({ t: t.id, pct: Math.round(pct * 100), g: g.n, d: Date.now() });
-    if (P.exams.length > 300) P.exams = P.exams.slice(-300);
+    const pct = n ? said / n : 0, g = grade(pct);
+    const byCard = {};
+    t.points.forEach((p, i) => { (byCard[p.cardId] = byCard[p.cardId] || []).push(EX.marks[i]); });
+    for (const [id, ms] of Object.entries(byCard)) {
+      const b = box(id), all = ms.every(Boolean), none = !ms.some(Boolean);
+      S().cards[id] = all ? Math.min(4, Math.max(b, 0) + 1) : none ? 0 : Math.max(b, 0);
+    }
+    S().exams.push({ t: t.id, pct: Math.round(pct * 100), g: g.n, d: Date.now() });
+    if (S().exams.length > 300) S().exams = S().exams.slice(-300);
     save();
     EX.result = { pct, g, said, n };
     EX.phase = "done";
     renderExam();
+    window.scrollTo(0, 0);
   }
 
   function ticketHTML(t) {
     return `<div class="ticket">
       <div class="stamp" aria-hidden="true"><span><b>ДИ</b>БИЛЕТ</span></div>
-      <div class="label">${esc(topicLabel(t))} · ${t.qs.length} точки</div>
+      <div class="label">${esc(topicLabel(t))} · ${esc(SOURCES[SRC].name)}</div>
       <h2>${esc(t.title)}</h2>
       <div class="label">${esc(t.group || "")}</div>
     </div>`;
+  }
+  function pointHTML(p, i, withCheck) {
+    const detail = p.long
+      ? `<details><summary>Виж какво трябва да кажеш</summary><div class="rich">${p.detail}</div></details>`
+      : `<div class="pa">${p.detail}</div>`;
+    if (!withCheck) return `<li class="point" style="grid-template-columns:minmax(0,1fr)"><div><div class="pq">${esc(p.text)}</div>${detail}</div></li>`;
+    return `<li class="point"><input type="checkbox" id="pt-${i}" data-i="${i}" ${EX.marks[i] ? "checked" : ""}>
+      <div><label class="pq" for="pt-${i}">${esc(p.text)}</label>${detail}
+        <div class="meta">${p.trap ? '<span class="chip trap">Капан</span>' : ""}${EX.auto[i] ? '<span class="chip ok">разпознато в речта</span>' : ""}</div></div></li>`;
   }
 
   function renderExam() {
@@ -552,7 +768,7 @@ textarea {
           <button class="btn primary big" id="ex-go">Започвам да говоря</button>
           <button class="btn ghost" id="ex-plan">${EX.showPlan ? "Скрий плана" : "Покажи плана"}</button>
         </div>
-        ${EX.showPlan ? `<div class="desk"><div class="label">План: за какво да говориш</div><ol class="plan">${t.qs.map(q => `<li>${esc(q.q)}</li>`).join("")}</ol></div>` : ""}`;
+        ${EX.showPlan ? `<div class="desk"><div class="label">План на отговора</div>${t.plan}</div>` : ""}`;
       $("#ex-go").onclick = () => startSpeaking();
       $("#ex-plan").onclick = () => { EX.showPlan = !EX.showPlan; const left = Math.ceil((EX.end - Date.now()) / 1000); renderExam(); countdown(left, startSpeaking); };
       return;
@@ -569,8 +785,7 @@ textarea {
         <div class="desk">${micBlock}
           <div class="row"><button class="btn primary big" id="ex-done">Приключих</button></div>
         </div>`;
-      const left = Math.ceil((EX.end - Date.now()) / 1000);
-      $("#clock").textContent = fmtClock(left);
+      $("#clock").textContent = fmtClock(Math.ceil((EX.end - Date.now()) / 1000));
       $("#ex-done").onclick = toCheck;
       const mb = $("#ex-mic");
       if (mb) mb.onclick = () => {
@@ -596,17 +811,14 @@ textarea {
 
     if (EX.phase === "check") {
       const anyAuto = EX.auto.some(Boolean);
+      const what = SRC === "qa" ? "всеки въпрос, който си покрил" : SRC === "full" ? "всеки раздел, който си развил" : "всяка точка, която си казал";
       st.innerHTML = `${ticketHTML(t)}
         <div class="desk">
-          <div><h3>Какво каза?</h3><p class="stats" style="margin-top:.3rem">Отметни всяка точка, която си покрил. ${anyAuto ? "Точките, разпознати в речта ти, са отметнати предварително. Провери ги." : ""}</p></div>
-          <ul class="points">${t.qs.map((q, i) => `<li><label class="point" for="pt-${i}">
-            <input type="checkbox" id="pt-${i}" data-i="${i}" ${EX.marks[i] ? "checked" : ""}>
-            <div><div class="pq">${esc(q.q)}</div><div class="pa">${fmt(q.a)}</div>
-              <div class="meta">${q.trap ? '<span class="chip trap">Капан</span>' : ""}${EX.auto[i] ? '<span class="chip ok">разпознато в речта</span>' : ""}</div></div>
-          </label></li>`).join("")}</ul>
+          <div><h3>Какво каза?</h3><p class="stats" style="margin-top:.3rem">Отметни ${what}. ${anyAuto ? "Разпознатото в речта ти е отметнато предварително. Провери го." : ""}</p></div>
+          <ul class="points">${t.points.map((p, i) => pointHTML(p, i, true)).join("")}</ul>
           <div class="row"><button class="btn primary big" id="ex-grade">Оцени ме</button><span class="stats" id="ex-count"></span></div>
         </div>`;
-      const count = () => { $("#ex-count").textContent = `${EX.marks.filter(Boolean).length} от ${t.qs.length} точки`; };
+      const count = () => { $("#ex-count").textContent = `${EX.marks.filter(Boolean).length} от ${t.points.length}`; };
       st.querySelectorAll(".points input").forEach(inp => { inp.onchange = () => { EX.marks[+inp.dataset.i] = inp.checked; count(); }; });
       count();
       $("#ex-grade").onclick = finishExam;
@@ -615,18 +827,20 @@ textarea {
 
     if (EX.phase === "done") {
       const r = EX.result;
-      const missed = t.qs.filter((q, i) => !EX.marks[i]);
+      const missed = t.points.filter((p, i) => !EX.marks[i]);
       st.innerHTML = `<div class="desk">
           <div class="label">${esc(topicLabel(t))} · ${esc(t.title)}</div>
-          <div class="grade"><div class="num" aria-hidden="true">${r.g.n}</div><div><div class="word">${r.g.w} ${r.g.n}</div><div class="stats">${r.said} от ${r.n} точки · ${Math.round(r.pct * 100)}%</div></div></div>
+          <div class="grade"><div class="num" aria-hidden="true">${r.g.n}</div><div><div class="word">${r.g.w} ${r.g.n}</div><div class="stats">${r.said} от ${r.n} · ${Math.round(r.pct * 100)}%</div></div></div>
           ${missed.length ? `<div class="label">Пропуснато: преговори го</div>
-            <ul class="points">${missed.map(q => `<li class="point" style="grid-template-columns:1fr;cursor:default"><div><div class="pq">${esc(q.q)}</div><div class="pa">${fmt(q.a)}</div></div></li>`).join("")}</ul>` : `<p>Покри всички точки. Браво.</p>`}
+            <ul class="points">${missed.map(p => pointHTML(p, 0, false)).join("")}</ul>` : `<p>Покри всичко. Браво.</p>`}
           <div class="row">
             <button class="btn primary" id="ex-again">Нов билет</button>
+            <button class="btn" id="ex-read">Прочети темата</button>
             ${missed.length ? `<button class="btn" id="ex-drill">Упражни темата в Карти</button>` : ""}
           </div>
         </div>`;
       $("#ex-again").onclick = () => { EX.phase = "idle"; renderExam(); window.scrollTo(0, 0); };
+      $("#ex-read").onclick = () => { $("#rd-topic").value = "t:" + t.id; location.hash = "cheti"; };
       const dr = $("#ex-drill");
       if (dr) dr.onclick = () => { $("#cd-filter").value = "t:" + t.id; CD.cur = null; location.hash = "karti"; };
       renderHistory();
@@ -640,13 +854,13 @@ textarea {
   }
   function renderHistory() {
     const el = $("#ex-history");
-    const last = P.exams.slice(-6).reverse();
+    const last = S().exams.slice(-6).reverse();
     if (!last.length) { el.innerHTML = ""; return; }
-    el.innerHTML = `<div><div class="label" style="margin-bottom:.4rem">Последни изпити</div><div class="history">${last.map(e => {
+    el.innerHTML = `<div><div class="label" style="margin-bottom:.4rem">Последни изпити · ${esc(SOURCES[SRC].name)}</div><div class="history">${last.map(e => {
       const t = topicById(e.t);
       if (!t) return "";
       const d = new Date(e.d);
-      return `<div><span>${esc((t.num != null ? t.num + ". " : "") + t.title)}</span><span class="mono">${e.pct}% · <b>${e.g}</b> · ${d.getDate()}.${d.getMonth() + 1}</span></div>`;
+      return `<div><span>${esc(topicName(t))}</span><span class="mono">${e.pct}% · <b>${e.g}</b> · ${d.getDate()}.${d.getMonth() + 1}</span></div>`;
     }).join("")}</div></div>`;
   }
 
@@ -655,21 +869,21 @@ textarea {
   const W = b => (b < 0 ? 6 : [8, 5, 3, 2, 1][b]);
   function cardPool() {
     const v = $("#cd-filter").value;
-    if (v === "traps") return QS.filter(q => q.trap);
-    if (v === "weak") return QS.filter(q => box(q.id) < 2);
-    if (v === "new") return QS.filter(q => box(q.id) < 0);
-    if (v.startsWith("t:")) return QS.filter(q => q.t.id === v.slice(2));
-    return QS;
+    if (v === "traps") return D.cards.filter(c => c.trap);
+    if (v === "weak") return D.cards.filter(c => box(c.id) < 2);
+    if (v === "new") return D.cards.filter(c => box(c.id) < 0);
+    if (v.startsWith("t:")) return D.cards.filter(c => c.t.id === v.slice(2));
+    return D.cards;
   }
   function nextCard() {
     const pool = cardPool();
     if (!pool.length) { CD.cur = null; renderCard(); return; }
     const avoid = pool.length > 6 ? new Set(CD.recent) : new Set(CD.cur ? [CD.cur.id] : []);
-    let cand = pool.filter(q => !avoid.has(q.id));
+    let cand = pool.filter(c => !avoid.has(c.id));
     if (!cand.length) cand = pool;
-    let r = Math.random() * cand.reduce((s, q) => s + W(box(q.id)), 0);
+    let r = Math.random() * cand.reduce((s, c) => s + W(box(c.id)), 0);
     let pick = cand[cand.length - 1];
-    for (const q of cand) { r -= W(box(q.id)); if (r <= 0) { pick = q; break; } }
+    for (const c of cand) { r -= W(box(c.id)); if (r <= 0) { pick = c; break; } }
     CD.cur = pick;
     CD.shown = $("#cd-partner").checked;
     CD.recent.push(pick.id);
@@ -679,40 +893,41 @@ textarea {
   function rateCard(k) {
     if (!CD.cur) return;
     const id = CD.cur.id, b = box(id);
-    P.cards[id] = k === 3 ? Math.min(4, Math.max(b, 0) + 1) : k === 2 ? Math.max(0, b) : 0;
+    S().cards[id] = k === 3 ? Math.min(4, Math.max(b, 0) + 1) : k === 2 ? Math.max(0, b) : 0;
     CD.seen++; if (k === 3) CD.known++;
     save();
     nextCard();
+    $("#cd-stage").scrollIntoView({ block: "nearest" });
   }
   function dots(b) { let s = ""; for (let i = 0; i < 4; i++) s += i < b ? "●" : "○"; return s; }
   function renderCard() {
     const st = $("#cd-stage");
-    const q = CD.cur;
-    if (!q) { st.innerHTML = `<div class="desk"><p class="empty">Няма въпроси в този избор. ${$("#cd-filter").value === "weak" ? "Значи няма слаби въпроси. Чудесно." : ""}</p></div>`; return; }
+    const c = CD.cur;
+    if (!c) { st.innerHTML = `<div class="desk"><p class="empty">Няма карти в този избор. ${$("#cd-filter").value === "weak" ? "Значи няма слаби. Чудесно." : ""}</p></div>`; return; }
     const partner = $("#cd-partner").checked;
     st.innerHTML = `<div class="desk">
-      <div class="meta"><span class="label">${esc(topicLabel(q.t))} · ${esc(q.t.title)}</span>${q.trap ? '<span class="chip trap">Капан</span>' : ""}
-        <span class="kbd" title="Ниво на запомняне" style="margin-left:auto">${box(q.id) < 0 ? "нов" : dots(box(q.id))}</span></div>
-      <p class="question">${esc(q.q)}</p>
-      ${CD.shown ? `<div class="answer"><div class="label">${partner ? "Отговор за изпитващия" : "Отговор"}</div><p>${fmt(q.a)}</p></div>` : ""}
+      <div class="meta"><span class="label">${esc(topicLabel(c.t))} · ${esc(c.t.title)}</span>${c.trap ? '<span class="chip trap">Капан</span>' : ""}
+        <span class="kbd" title="Ниво на запомняне" style="margin-left:auto">${box(c.id) < 0 ? "нова" : dots(box(c.id))}</span></div>
+      ${c.prompt && !c.trap ? `<div class="prompt">${esc(c.prompt)}:</div>` : ""}
+      <p class="question">${esc(c.front)}</p>
+      ${CD.shown ? `<div class="answer"><div class="label">${partner ? "Отговор за изпитващия" : "Отговор"}</div><div class="rich">${c.back}</div></div>` : ""}
       <div class="row">${CD.shown
         ? `<button class="btn" data-k="1" style="color:var(--bad)">Не знам</button><button class="btn" data-k="2">Почти</button><button class="btn primary" data-k="3">Знам</button>`
         : `<button class="btn primary big" id="cd-flip">Покажи отговора</button>`}</div>
       <div class="kbd">Клавиши: интервал обръща, 1 / 2 / 3 оценяват</div>
     </div>
-    <p class="stats">В тази сесия: ${CD.seen} карти · ${CD.known} „знам“ · ${cardPool().length} въпроса в избора</p>`;
+    <p class="stats">В тази сесия: ${CD.seen} карти · ${CD.known} „знам“ · ${cardPool().length} карти в избора</p>`;
     const f = $("#cd-flip");
     if (f) f.onclick = () => { CD.shown = true; renderCard(); };
     st.querySelectorAll("[data-k]").forEach(b => { b.onclick = () => rateCard(+b.dataset.k); });
   }
 
-  /* ---------- КАПАНИ (Да/Не) ---------- */
-  const ynOf = q => (/^Да(?![а-яА-Я])/.test(q.a) ? "Да" : /^Не(?![а-яА-Я])/.test(q.a) ? "Не" : null);
+  /* ---------- КАПАНИ (Да/Не, само въпроси и отговори) ---------- */
   const YN = { cur: null, picked: null, streak: 0, recent: [], right: 0, total: 0 };
-  const ynPool = () => QS.filter(q => ynOf(q) && ($("#yn-filter").value === "all" || q.trap));
+  const ynPool = () => D.cards.filter(c => c.yn && ($("#yn-filter").value === "all" || c.trap));
   function nextYN() {
     const pool = ynPool();
-    let cand = pool.filter(q => !YN.recent.includes(q.id));
+    let cand = pool.filter(c => !YN.recent.includes(c.id));
     if (!cand.length) cand = pool;
     YN.cur = cand.length ? rand(cand) : null;
     YN.picked = null;
@@ -722,28 +937,29 @@ textarea {
   function answerYN(v) {
     if (!YN.cur || YN.picked) return;
     YN.picked = v;
-    const ok = v === ynOf(YN.cur);
+    const ok = v === YN.cur.yn;
     YN.total++; P.yn.total++;
     if (ok) { YN.right++; P.yn.right++; YN.streak++; P.yn.best = Math.max(P.yn.best || 0, YN.streak); }
-    else { YN.streak = 0; P.cards[YN.cur.id] = 0; }
+    else { YN.streak = 0; S().cards[YN.cur.id] = 0; }
     save();
     renderYN();
   }
   function renderYN() {
-    const st = $("#yn-stage"), q = YN.cur;
-    if (!q) { st.innerHTML = `<div class="desk"><p class="empty">Няма въпроси в този избор.</p></div>`; return; }
-    const right = ynOf(q), done = !!YN.picked, ok = YN.picked === right;
+    const st = $("#yn-stage"), c = YN.cur;
+    if (SRC !== "qa") { st.innerHTML = `<div class="desk"><p class="empty">Капаните „да/не“ са в материала „Въпроси и отговори“. За конспектите избери „Само капаните“ в Карти.</p></div>`; return; }
+    if (!c) { st.innerHTML = `<div class="desk"><p class="empty">Няма въпроси в този избор.</p></div>`; return; }
+    const right = c.yn, done = !!YN.picked, ok = YN.picked === right;
     const cls = v => (!done ? "" : v === right ? "ok" : v === YN.picked ? "bad" : "");
     st.innerHTML = `<div class="desk">
-      <div class="meta"><span class="label">${esc(topicLabel(q.t))} · ${esc(q.t.title)}</span>${q.trap ? '<span class="chip trap">Капан</span>' : ""}</div>
-      <p class="question">${esc(q.q)}</p>
+      <div class="meta"><span class="label">${esc(topicLabel(c.t))} · ${esc(c.t.title)}</span>${c.trap ? '<span class="chip trap">Капан</span>' : ""}</div>
+      <p class="question">${esc(c.front)}</p>
       <div class="choices">
         <button class="btn choice ${cls("Да")}" data-v="Да" ${done ? "disabled" : ""}>Да</button>
         <button class="btn choice ${cls("Не")}" data-v="Не" ${done ? "disabled" : ""}>Не</button>
       </div>
-      ${done ? `<div class="answer"><div class="verdict ${ok ? "ok" : "bad"}">${ok ? "Вярно" : "Грешно. Въпросът отива при слабите в Карти."}</div><p>${fmt(q.a)}</p></div>
+      ${done ? `<div class="answer"><div class="verdict ${ok ? "ok" : "bad"}">${ok ? "Вярно" : "Грешно. Въпросът отива при слабите в Карти."}</div><div class="rich">${c.back}</div></div>
         <div class="row"><button class="btn primary" id="yn-next">Следващ</button></div>` : ""}
-      <div class="kbd">Клавиши: Д или ← за „Да“, Н или → за „Не“, Enter за следващ</div>
+      <div class="kbd">Клавиши: Д или ← за „Да“, Н или → за „Не“</div>
     </div>
     <p class="stats">Серия: <b>${YN.streak}</b> · най-добра: ${P.yn.best || 0} · в тази сесия ${YN.right} от ${YN.total} верни</p>`;
     st.querySelectorAll("[data-v]").forEach(b => { b.onclick = () => answerYN(b.dataset.v); });
@@ -755,21 +971,26 @@ textarea {
   const KIND = { "ден": "day", "дни": "day", "дена": "day", "седмица": "week", "седмици": "week", "месец": "month", "месеца": "month", "година": "year", "години": "year", "час": "hour", "часа": "hour" };
   const UNITW = { day: ["ден", "дни"], week: ["седмица", "седмици"], month: ["месец", "месеца"], year: ["година", "години"], hour: ["час", "часа"] };
   const STD = { day: [3, 7, 14, 30], week: [1, 2, 3], month: [1, 2, 3, 6], year: [1, 2, 3, 4, 5, 7, 9, 10], hour: [12, 24, 48, 72],
-    pct: ["3%", "4%", "5%", "10%", "50%", "80%"], frac: ["1/2", "1/3", "2/3", "1/4", "1/5", "3/4", "3/5"] };
+    pct: ["3%", "4%", "5%", "10%", "20%", "50%", "80%"], frac: ["1/2", "1/3", "2/3", "1/4", "1/5", "3/4", "3/5"] };
   const fmtT = (v, k) => `${v} ${UNITW[k][v === 1 ? 0 : 1]}`;
-  const POOL = { num: new Set(), yearnum: new Set(), pct: new Set(), frac: new Set(), day: new Set(), week: new Set(), month: new Set(), year: new Set(), hour: new Set() };
-
-  function buildNums() {
+  function buildNums(src) {
+    const items = [];
+    const POOL = { num: new Set(), yearnum: new Set(), pct: new Set(), frac: new Set(), day: new Set(), week: new Set(), month: new Set(), year: new Set(), hour: new Set() };
     const re = /\d+(?:\/\d+)?%?/g;
-    for (const q of QS) {
-      const a = q.a;
+    for (const n of src.nums) {
+      const a = n.a;
+      const found = [];
       let m;
       re.lastIndex = 0;
       while ((m = re.exec(a))) {
         const tok = m[0], i = m.index, before = a.slice(0, i), after = a.slice(i + tok.length);
-        if (/(чл\.|ал\.|т\.|№|C-|С-|§|б\.)\s*$/.test(before)) continue;
-        if (/[\d\/\-:.–]$/.test(before)) continue;
-        if (/^[:\d.,]\d|^[а-яa-z]/i.test(after) || /^:/.test(after)) continue;
+        if (/(чл\.?|ал\.|т\.|№|бр\.|C-|С-|§|б\.|регламент|директива|\(ЕС\)|\(ЕО\))\s*(?:[–-]\s*)?$/i.test(before)) continue;
+        if (/[\d\/\-:.–,]$/.test(before) || /\d\s$/.test(before)) continue;
+        if (/^[:\d.,]\d|^[а-яa-z]/i.test(after) || /^:/.test(after) || /^\s\d{3}(?!\d)/.test(after)) continue;
+        if (/\($/.test(before) && /^\)\s+[а-я]/.test(after)) continue; // numbering like "(4) ред на работа"
+        if (src.src !== "qa" && /\($/.test(before) && /^\)/.test(after)) continue; // article refs like "(159)"
+        if (/(?:тема|теми|глава|гл\.)\s*$/i.test(before)) continue;
+        if (tok.includes("/") && !/^\d{1,2}\/\d{1,2}$/.test(tok)) continue; // act numbers like 2015/2446
         let kind, v = parseInt(tok, 10), len = tok.length, correct = tok;
         const um = after.match(/^\s+(ден|дни|дена|седмица|седмици|месец|месеца|година|години|час|часа)(?![а-я])/);
         if (tok.endsWith("%")) kind = "pct";
@@ -777,23 +998,29 @@ textarea {
         else if (um) { kind = KIND[um[1]]; len += um[0].length; correct = fmtT(v, kind); }
         else if (/^(1[89]|20)\d\d$/.test(tok)) kind = "yearnum";
         else kind = "num";
+        if (kind === "num" && v > 100000) continue;
         POOL[kind].add(kind in UNITW || kind === "num" || kind === "yearnum" ? v : tok);
-        NUMS.push({ q, kind, v, correct, start: i, end: i + len });
+        found.push({ n, kind, v, correct, start: i, end: i + len });
       }
+      items.push(...found);
     }
+    src.numItems = items;
+    src.numPool = POOL;
   }
   function numOptions(it) {
+    const POOL = D.numPool;
     let c = [];
     const v = it.v;
     if (it.kind in UNITW) c = [...new Set([...STD[it.kind], ...[...POOL[it.kind]].filter(x => x >= v / 3 && x <= v * 3)])].filter(x => x !== v).map(x => fmtT(x, it.kind));
     else if (it.kind === "pct" || it.kind === "frac") c = [...new Set([...STD[it.kind], ...POOL[it.kind]])];
     else if (it.kind === "yearnum") c = [v - 2, v - 1, v + 1, v + 2, v + 4, ...[...POOL.yearnum].filter(x => Math.abs(x - v) <= 25)].map(String);
+    else if (v >= 100 && v % 100 === 0) c = [v / 2, v * 2, v * 1.5, v * 5, v / 5, v * 10, ...[...POOL.num].filter(x => x % 100 === 0 && x >= v / 5 && x <= v * 5)].filter(x => Number.isInteger(x) && x > 0).map(String);
     else c = [v + 1, v - 1, v * 2, Math.round(v / 2), v + 5, v - 5, ...[...POOL.num].filter(x => x >= v / 3 && x <= v * 3)].filter(x => x > 0).map(String);
     c = shuffle([...new Set(c)].filter(x => x !== it.correct)).slice(0, 3);
     return shuffle([it.correct, ...c]);
   }
   const NM = { cur: null, opts: [], picked: null, recent: [], right: 0, total: 0 };
-  const nmPool = () => { const v = $("#nm-filter").value; return v.startsWith("t:") ? NUMS.filter(n => n.q.t.id === v.slice(2)) : NUMS; };
+  const nmPool = () => { const v = $("#nm-filter").value; return v.startsWith("t:") ? D.numItems.filter(n => n.n.t.id === v.slice(2)) : D.numItems; };
   function nextNum() {
     const pool = nmPool();
     let cand = pool.filter(n => !NM.recent.includes(n));
@@ -806,20 +1033,21 @@ textarea {
   function answerNum(o) {
     if (!NM.cur || NM.picked !== null) return;
     NM.picked = o;
-    NM.total++; P.num.total++;
-    if (o === NM.cur.correct) { NM.right++; P.num.right++; }
+    NM.total++; S().num.total++;
+    if (o === NM.cur.correct) { NM.right++; S().num.right++; }
+    else if (NM.cur.n.cardId) S().cards[NM.cur.n.cardId] = Math.min(box(NM.cur.n.cardId), 1);
     save();
     renderNum();
   }
   function renderNum() {
     const st = $("#nm-stage"), it = NM.cur;
     if (!it) { st.innerHTML = `<div class="desk"><p class="empty">В тази тема няма числа за упражняване.</p></div>`; return; }
-    const a = it.q.a, done = NM.picked !== null, ok = NM.picked === it.correct;
+    const a = it.n.a, done = NM.picked !== null, ok = NM.picked === it.correct;
     const shown = a.slice(it.start, it.end);
     const cloze = esc(a.slice(0, it.start)) + `<span class="blank ${done ? "filled" : ""}">${done ? esc(shown) : "?"}</span>` + esc(a.slice(it.end));
     st.innerHTML = `<div class="desk">
-      <div class="meta"><span class="label">${esc(topicLabel(it.q.t))} · ${esc(it.q.t.title)}</span></div>
-      <p class="question">${esc(it.q.q)}</p>
+      <div class="meta"><span class="label">${esc(topicLabel(it.n.t))} · ${esc(it.n.t.title)}</span></div>
+      <p class="${SRC === "qa" ? "question" : "prompt"}">${esc(it.n.ctx)}</p>
       <p class="cloze">${cloze}</p>
       <div class="choices">${NM.opts.map(o => {
         const cls = !done ? "" : o === it.correct ? "ok" : o === NM.picked ? "bad" : "";
@@ -836,78 +1064,126 @@ textarea {
   /* ---------- НАПРЕДЪК ---------- */
   function renderProgress() {
     const st = $("#pr-stage");
-    const known = QS.filter(q => box(q.id) >= 3).length;
-    const seen = QS.filter(q => box(q.id) >= 0).length;
-    const overall = Math.round(QS.reduce((s, q) => s + qMastery(q.id), 0) / QS.length * 100);
-    const weak = TOPICS.slice().sort((a, b) => topicMastery(a) - topicMastery(b)).slice(0, 3);
+    const cards = D.cards;
+    const known = cards.filter(c => box(c.id) >= 3).length;
+    const seen = cards.filter(c => box(c.id) >= 0).length;
+    const overall = cards.length ? Math.round(cards.reduce((s, c) => s + cMastery(c.id), 0) / cards.length * 100) : 0;
+    const readN = D.topics.filter(t => S().read[t.id]).length;
+    const weak = D.topics.slice().sort((a, b) => topicMastery(a) - topicMastery(b)).slice(0, 3);
+    const nm = S().num;
     let g = null, rows = "";
-    for (const t of TOPICS) {
-      if (t.group !== g) { g = t.group; rows += `<div class="label tgroup">${esc(g)}</div>`; }
+    for (const t of D.topics) {
+      if (t.group !== g) { g = t.group; rows += `<div class="label tgroup">${esc(g || "")}</div>`; }
       const m = Math.round(topicMastery(t) * 100), le = lastExam(t);
-      rows += `<div class="trow"><div class="name"><span class="n">${t.num != null ? t.num : "доп."}</span>${esc(t.title)}</div>
+      rows += `<div class="trow"><div class="name"><span class="n">${t.num != null ? t.num : "доп."}</span>${esc(t.title)}${S().read[t.id] ? '<span class="rd" title="Прочетена">✓</span>' : ""}</div>
         <div class="bar" role="img" aria-label="${m}%"><i style="width:${m}%"></i></div><div class="pct">${m}%</div>
         <div class="gr" title="Последна оценка на изпит">${le ? le.g : "–"}</div></div>`;
     }
     st.innerHTML = `
+      <div class="label">${esc(SOURCES[SRC].name)}</div>
       <div class="tiles">
         <div class="tile"><span class="label">Общо владеене</span><span class="v">${overall}%</span></div>
-        <div class="tile"><span class="label">Научени въпроси</span><span class="v">${known}<span class="stats"> / ${QS.length}</span></span></div>
-        <div class="tile"><span class="label">Виждани</span><span class="v">${seen}</span></div>
-        <div class="tile"><span class="label">Изпити</span><span class="v">${P.exams.length}</span></div>
-        <div class="tile"><span class="label">Капани верни</span><span class="v">${P.yn.total ? Math.round(P.yn.right / P.yn.total * 100) + "%" : "–"}</span></div>
-        <div class="tile"><span class="label">Числа верни</span><span class="v">${P.num.total ? Math.round(P.num.right / P.num.total * 100) + "%" : "–"}</span></div>
+        <div class="tile"><span class="label">Научени карти</span><span class="v">${known}<span class="stats"> / ${cards.length}</span></span></div>
+        <div class="tile"><span class="label">Прочетени теми</span><span class="v">${readN}<span class="stats"> / ${D.topics.length}</span></span></div>
+        <div class="tile"><span class="label">Изпити</span><span class="v">${S().exams.length}</span></div>
+        ${SRC === "qa" ? `<div class="tile"><span class="label">Капани верни</span><span class="v">${P.yn.total ? Math.round(P.yn.right / P.yn.total * 100) + "%" : "–"}</span></div>` : `<div class="tile"><span class="label">Виждани карти</span><span class="v">${seen}</span></div>`}
+        <div class="tile"><span class="label">Числа верни</span><span class="v">${nm.total ? Math.round(nm.right / nm.total * 100) + "%" : "–"}</span></div>
       </div>
       <div class="desk">
         <div class="label">Преговори първо</div>
         <div class="weak">${weak.map(t => `<div class="weak-item"><div><b>${esc(topicLabel(t))}</b> · ${esc(t.title)} <span class="stats">· ${Math.round(topicMastery(t) * 100)}%</span></div>
-          <div class="row"><button class="btn" data-learn="${esc(t.id)}">Учи</button><button class="btn primary" data-exam="${esc(t.id)}">Изпитай се</button></div></div>`).join("")}</div>
+          <div class="row"><button class="btn small" data-read="${esc(t.id)}">Чети</button><button class="btn small" data-learn="${esc(t.id)}">Карти</button><button class="btn small primary" data-exam="${esc(t.id)}">Изпит</button></div></div>`).join("")}</div>
       </div>
       <div>
         <div class="trow" style="border-bottom:0;padding-bottom:0"><span class="label">Тема</span><span class="label">Владеене</span><span></span><span class="label" style="text-align:center">Оц.</span></div>
-        <div class="tlist">${rows}</div>
+        <div>${rows}</div>
       </div>
       <div class="desk">
-        <div><h3>Резервно копие</h3><p class="stats" style="margin-top:.3rem">Прогресът се пази в този браузър на телефона. Копирай кода и го запази в бележките или в чата. Ако смениш телефона или данните се изтрият, постави го тук и всичко се връща.</p></div>
+        <div><h3>Резервно копие</h3><p class="stats" style="margin-top:.3rem">Прогресът по трите материала се пази в този браузър на телефона. Копирай кода и го запази в бележките или в чата. Ако смениш телефона или данните се изтрият, постави го тук и всичко се връща.</p></div>
         <div class="row"><button class="btn primary" id="bk-copy">Копирай кода</button><span class="stats" id="bk-msg" aria-live="polite"></span></div>
         <textarea id="bk-text" rows="3" placeholder="Постави кода тук…" spellcheck="false"></textarea>
         <div class="row"><button class="btn" id="bk-restore">Възстанови от кода</button></div>
       </div>
-      <div class="row" id="pr-reset-row"><button class="btn ghost" id="pr-reset">Изчисти прогреса</button></div>`;
+      <div class="row" id="pr-reset-row"><button class="btn ghost" id="pr-reset">Изчисти прогреса по „${esc(SOURCES[SRC].name)}“</button></div>`;
+    st.querySelectorAll("[data-read]").forEach(b => { b.onclick = () => { $("#rd-topic").value = "t:" + b.dataset.read; location.hash = "cheti"; }; });
+    st.querySelectorAll("[data-learn]").forEach(b => { b.onclick = () => { $("#cd-filter").value = "t:" + b.dataset.learn; CD.cur = null; location.hash = "karti"; }; });
+    st.querySelectorAll("[data-exam]").forEach(b => { b.onclick = () => { $("#ex-topic").value = "t:" + b.dataset.exam; resetExam(); location.hash = "izpit"; }; });
     $("#bk-copy").onclick = () => {
       const code = backupCode();
       const ta = $("#bk-text");
       const fallback = () => { ta.value = code; ta.focus(); ta.select(); $("#bk-msg").textContent = "Кодът е в полето долу. Копирай го ръчно."; };
-      try {
-        navigator.clipboard.writeText(code).then(() => { $("#bk-msg").textContent = "Копирано. Запази го някъде."; }, fallback);
-      } catch (e) { fallback(); }
+      try { navigator.clipboard.writeText(code).then(() => { $("#bk-msg").textContent = "Копирано. Запази го някъде."; }, fallback); } catch (e) { fallback(); }
     };
     $("#bk-restore").onclick = () => {
       const data = readBackup($("#bk-text").value);
       if (!data) { $("#bk-msg").textContent = "Кодът не е разпознат. Провери дали е копиран целият."; return; }
-      P = Object.assign(fresh(), data); save(); renderProgress();
+      data.src = SRC; P = data; save(); renderProgress(); fillSelects();
       $("#bk-msg").textContent = "Прогресът е възстановен.";
     };
-    st.querySelectorAll("[data-learn]").forEach(b => { b.onclick = () => { $("#cd-filter").value = "t:" + b.dataset.learn; CD.cur = null; location.hash = "karti"; }; });
-    st.querySelectorAll("[data-exam]").forEach(b => { b.onclick = () => { $("#ex-topic").value = "t:" + b.dataset.exam; EX.phase = "idle"; location.hash = "izpit"; renderExam(); }; });
     $("#pr-reset").onclick = () => {
-      $("#pr-reset-row").innerHTML = `<span>Сигурен ли си? Всички оценки и нива ще се изтрият.</span><button class="btn" id="pr-yes" style="color:var(--bad)">Да, изчисти</button><button class="btn ghost" id="pr-no">Отказ</button>`;
-      $("#pr-yes").onclick = () => { P = fresh(); save(); renderProgress(); };
+      $("#pr-reset-row").innerHTML = `<span>Сигурен ли си? Оценките и нивата по този материал ще се изтрият.</span><button class="btn" id="pr-yes" style="color:var(--bad)">Да, изчисти</button><button class="btn ghost" id="pr-no">Отказ</button>`;
+      $("#pr-yes").onclick = () => { P.by[SRC] = freshSrc(); if (SRC === "qa") P.yn = fresh().yn; save(); renderProgress(); fillSelects(); };
       $("#pr-no").onclick = renderProgress;
     };
   }
 
-  /* ---------- routing ---------- */
-  const VIEWS = ["izpit", "karti", "kapani", "chisla", "napredak"];
+  /* ---------- material switch + routing ---------- */
+  const VIEWS = ["cheti", "izpit", "karti", "kapani", "chisla", "napredak"];
   let CUR = "izpit";
+  function fillSelects() {
+    fillTopicSelect($("#rd-topic"), [], true);
+    fillTopicSelect($("#ex-topic"), [["random", "Случаен билет"], ["weak", "Случаен от най-слабите ми теми"]]);
+    fillTopicSelect($("#cd-filter"), [["all", "Всички теми"], ["weak", "Само слабите (не знам / почти)"], ["new", "Само невиждани"], ["traps", SRC === "qa" ? "Само капаните" : "Само капаните („Внимавай“)"]]);
+    fillTopicSelect($("#nm-filter"), [["all", "Всички теми"]]);
+  }
+  function applySource() {
+    const s = SOURCES[SRC];
+    document.querySelectorAll(".src").forEach(b => b.setAttribute("aria-pressed", b.dataset.src === SRC ? "true" : "false"));
+    const traps = D.cards.filter(c => c.trap).length;
+    $("#tagline").textContent = SRC === "qa"
+      ? `${s.name} · ${D.topics.length} теми · ${D.cards.length} въпроса · ${traps} капана`
+      : `${s.name} · ${D.topics.length} теми · ${D.cards.length} карти · ${traps} капана`;
+    $("#ex-intro").textContent = s.intro;
+    $("#cd-intro").textContent = s.cards;
+    $("#ex-prep").value = String(s.prep);
+    $("#ex-speak").value = String(s.speak);
+    $("#ex-note").innerHTML = SRC === "qa"
+      ? "<b>За проверка при преподавателя:</b> служебното правителство се съставя по нов ред след промените в Конституцията от декември 2023 г. (тема 16), а таксите в лева от 1.1.2026 г. са в евро."
+      : "<b>Преди изпита:</b> законите се променят често. Свери номерата на членовете, сроковете и сумите по актуалния текст. Сумите в лева имат евро еквивалент от 1.01.2026 г. (1,95583 лв. за 1 евро).";
+    $('[data-tab="kapani"]').hidden = SRC !== "qa";
+    fillSelects();
+    resetExam();
+    CD.cur = null; CD.recent = []; CD.seen = 0; CD.known = 0;
+    YN.cur = null; YN.recent = [];
+    NM.cur = null; NM.recent = []; NM.right = 0; NM.total = 0;
+  }
+  function switchSource(src) {
+    if (!SOURCES[src]) return;
+    $("#loading").hidden = false;
+    $("#loading").textContent = "Зареждам „" + SOURCES[src].name + "“…";
+    VIEWS.forEach(x => { $("#v-" + x).hidden = true; });
+    return loadSource(src).then(d => {
+      SRC = src; D = d; P.src = src; save();
+      if (!D.numItems) buildNums(D);
+      applySource();
+      $("#loading").hidden = true;
+      if (SRC !== "qa" && CUR === "kapani") location.hash = "karti"; else route();
+    }).catch(() => {
+      $("#loading").textContent = "Материалът не се зареди. Провери интернета и опитай пак.";
+    });
+  }
   function route() {
+    if (!D) return;
     const h = (location.hash || "").slice(1);
-    const v = VIEWS.includes(h) ? h : "izpit";
+    let v = VIEWS.includes(h) ? h : "izpit";
+    if (v === "kapani" && SRC !== "qa") v = "karti";
     CUR = v;
     for (const x of VIEWS) {
       $("#v-" + x).hidden = x !== v;
       const tab = $(`[data-tab="${x}"]`);
       if (x === v) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
     }
+    if (v === "cheti") renderReader();
     if (v === "izpit") renderExam();
     if (v === "karti") { if (!CD.cur) nextCard(); else renderCard(); }
     if (v === "kapani") { if (!YN.cur) nextYN(); else renderYN(); }
@@ -916,7 +1192,7 @@ textarea {
   }
 
   document.addEventListener("keydown", e => {
-    if (e.target.closest && e.target.closest("select, input, textarea")) return;
+    if (e.target.closest && e.target.closest("select, input, textarea, summary")) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (CUR === "karti" && CD.cur) {
@@ -930,29 +1206,15 @@ textarea {
     }
   });
 
-  function init(data) {
-    TOPICS = data.topics;
-    for (const t of TOPICS) t.qs.forEach((q, i) => { q.id = t.id + "-" + (i + 1); q.t = t; QS.push(q); });
-    buildNums();
-    fillTopicSelect($("#ex-topic"), [["random", "Случаен билет"], ["weak", "Случаен от най-слабите ми теми"]]);
-    fillTopicSelect($("#cd-filter"), [["all", "Всички теми"], ["weak", "Само слабите (не знам / почти)"], ["new", "Само невиждани"], ["traps", "Само капаните"]]);
-    fillTopicSelect($("#nm-filter"), [["all", "Всички теми"]]);
-    const traps = QS.filter(q => q.trap).length;
-    $("#tagline").textContent = `Държавен изпит по право · ${TOPICS.length} теми · ${QS.length} въпроса · ${traps} капана`;
-    $("#cd-filter").onchange = () => { CD.recent = []; nextCard(); };
-    $("#cd-partner").onchange = () => { if (CD.cur) { CD.shown = CD.shown || $("#cd-partner").checked; renderCard(); } };
-    $("#yn-filter").onchange = () => { YN.recent = []; nextYN(); };
-    $("#nm-filter").onchange = () => { NM.recent = []; nextNum(); };
-    $("#ex-draw").onclick = drawTicket;
-    $("#loading").remove();
-    window.addEventListener("hashchange", route);
-    route();
-    initMic();
-  }
+  document.querySelectorAll(".src").forEach(b => { b.onclick = () => { if (b.dataset.src !== SRC || !D) switchSource(b.dataset.src); }; });
+  $("#rd-topic").onchange = () => { renderReader(); };
+  $("#cd-filter").onchange = () => { CD.recent = []; nextCard(); };
+  $("#cd-partner").onchange = () => { if (CD.cur) { CD.shown = CD.shown || $("#cd-partner").checked; renderCard(); } };
+  $("#yn-filter").onchange = () => { YN.recent = []; nextYN(); };
+  $("#nm-filter").onchange = () => { NM.recent = []; nextNum(); };
+  $("#ex-draw").onclick = drawTicket;
+  window.addEventListener("hashchange", route);
 
-  (window.__QUESTIONS__ ? Promise.resolve(window.__QUESTIONS__) : fetch("questions.json")
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))
-    .then(init)
-    .catch(() => { $("#loading").textContent = "Въпросите не се заредиха. Отвори приложението през линка (не като файл от диска) и опитай пак."; });
+  switchSource(P.src || "qa").then(() => initMic());
 })();
 </script>

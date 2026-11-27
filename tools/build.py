@@ -1,5 +1,9 @@
-"""Wrap src/app.html (page body, as published to claude.ai) into a standalone index.html
-with the questions inlined, so it works from any host or as a local file."""
+"""Build the standalone pages from src/app.html (the page body, as published to claude.ai).
+
+index.html                 loads data/*.json on demand (for the web link)
+izpitna-zala-offline.html  has all three materials inlined (one file that works anywhere)
+"""
+import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
@@ -10,7 +14,10 @@ head = (
     "<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>"
     "</head><body>\n"
 )
-data = (root / "questions.json").read_text(encoding="utf-8").replace("<", "\\u003c")
-head += "<script>window.__QUESTIONS__ = " + data + ";</script>\n"
-(root / "index.html").write_text(head + body + "\n</body></html>\n", encoding="utf-8")
-print("index.html written")
+tail = "\n</body></html>\n"
+(root / "index.html").write_text(head + body + tail, encoding="utf-8")
+
+data = {k: json.loads((root / "data" / f"{k}.json").read_text(encoding="utf-8")) for k in ("qa", "full", "short")}
+inline = "<script>window.__DATA__ = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + ";</script>\n"
+(root / "izpitna-zala-offline.html").write_text(head + inline + body + tail, encoding="utf-8")
+print("index.html and izpitna-zala-offline.html written")

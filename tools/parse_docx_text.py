@@ -1,4 +1,4 @@
-"""Turn the plain-text export of the exam Q&A document into questions.json.
+"""Turn the plain-text export of the exam Q&A document into data/qa.json.
 
 Usage: python3 parse_docx_text.py input.txt output.json
 (input made with: pandoc questions.docx -t plain --wrap=none -o input.txt)
